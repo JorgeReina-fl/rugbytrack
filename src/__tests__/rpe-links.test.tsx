@@ -50,8 +50,11 @@ describe("sendRpeLinks", () => {
   beforeAll(() => {
     process.env.NEXTAUTH_SECRET = SECRET;
     process.env.NEXT_PUBLIC_APP_URL = "https://app.example.test";
+    // generateRpeToken mira el reloj real: sin fijarlo, el enlace caduca el 29-10-2026
+    jest.useFakeTimers({ now: NOW });
   });
   afterAll(() => {
+    jest.useRealTimers();
     process.env.NEXTAUTH_SECRET = originalSecret;
     process.env.NEXT_PUBLIC_APP_URL = originalUrl;
   });
