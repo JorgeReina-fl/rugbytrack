@@ -62,7 +62,19 @@ describe("cliente de Redis en producción", () => {
       maxRetriesPerRequest: 3,
       enableReadyCheck: true,
       lazyConnect: true,
+      retryStrategy: expect.any(Function),
     });
+  });
+
+  it("limita a 500 ms la espera entre reconexiones", async () => {
+    const { redis } = loadRedisModule();
+    await redis.incr("k");
+
+    const { retryStrategy } = mockRedisConstructor.mock.calls[0][1];
+
+    expect(retryStrategy(1)).toBe(50);
+    expect(retryStrategy(10)).toBe(500);
+    expect(retryStrategy(1000)).toBe(500);
   });
 
   it("reutiliza el cliente al recargar el módulo sin borrar globalThis", async () => {

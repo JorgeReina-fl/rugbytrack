@@ -15,6 +15,8 @@ function getRedis(): Redis {
     maxRetriesPerRequest: 3,
     enableReadyCheck: true,
     lazyConnect: true,
+    // Tope de 500 ms (por defecto 2000): con Redis caído, el cliente persistente hacía esperar cada petición varios segundos.
+    retryStrategy: (times) => Math.min(times * 50, 500),
   });
 
   // Un solo cliente por proceso, en cualquier NODE_ENV: el Proxy llama a getRedis() en cada acceso.
