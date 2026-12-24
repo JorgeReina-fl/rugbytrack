@@ -17,9 +17,8 @@ function getRedis(): Redis {
     lazyConnect: true,
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForRedis.redis = client;
-  }
+  // Un solo cliente por proceso, en cualquier NODE_ENV: el Proxy llama a getRedis() en cada acceso.
+  globalForRedis.redis = client;
 
   return client;
 }
